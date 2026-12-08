@@ -1,4 +1,4 @@
-# nupper-kun-web（mch-test）
+# nupper-kun-web
 
 <!-- このファイルは AI エージェント（Claude Code・Codex など）と人の両方に向けた、このリポジトリの作業規則。
      「プロジェクト固有」の節はプロジェクトごとに書き換え、「共通の規則」の節は sahokun の全リポジトリで共通に保つ。 -->
@@ -7,7 +7,7 @@
 
 ### 概要
 
-nupper-kun-web。My Crypto Heroes 関連のブロックチェーン上の情報（残高・LP/VP など）を見る React の Web アプリ。GitHub Pages（https://sahokun.github.io/mch-test/）で公開する。
+nupper-kun-web。My Crypto Heroes 関連のブロックチェーン上の情報（残高・LP/VP など）を見る React の Web アプリ。GitHub Pages（https://sahokun.github.io/nupper-kun-web/）で公開する。
 
 ### 技術スタックと構成
 

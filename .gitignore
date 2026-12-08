@@ -21,3 +21,5 @@ coverage
 
 .ai/
 .claude/
+
+.local/
