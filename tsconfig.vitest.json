@@ -1,9 +1,10 @@
 {
   "extends": "./tsconfig.app.json",
+  "include": ["env.d.ts", "src/**/*", "src/**/*.json"],
   "exclude": [],
   "compilerOptions": {
     "composite": true,
-    "lib": [],
-    "types": ["node", "jsdom", "@testing-library/jest-dom"]
+    "lib": ["ES2020", "DOM", "DOM.Iterable"],
+    "types": ["node", "@testing-library/jest-dom"]
   }
 }

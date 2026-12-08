@@ -23,16 +23,12 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: 22
-          cache: yarn
-      - name: yarn install
-        run: yarn install
-      - name: yarn build
-        run: yarn build
-        env:
-          GITHUB_PAGES: true
-      - name: test1
-        run: ls -la
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Install
+        run: npm ci
+      - name: Build
+        run: npm run build:pages
       - name: Upload artifact
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:

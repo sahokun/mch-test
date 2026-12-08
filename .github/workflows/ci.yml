@@ -4,7 +4,7 @@ on:
   pull_request:
     branches: ["main"]
 
-# ビルドはリポジトリを読むだけ。
+# 型チェック・lint・テスト・ビルドはリポジトリを読むだけ。
 permissions:
   contents: read
 
@@ -17,11 +17,13 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: 22
-          cache: yarn
-      - name: yarn install
-        run: yarn install
-      - name: yarn build
-        run: yarn build
-        env:
-          GITHUB_PAGES: true
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Install
+        run: npm ci
+      - name: Lint
+        run: npm run lint
+      - name: Unit test
+        run: npm run test:unit
+      - name: Build
+        run: npm run build:pages

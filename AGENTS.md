@@ -11,22 +11,28 @@ nupper-kun-web。My Crypto Heroes 関連のブロックチェーン上の情報�
 
 ### 技術スタックと構成
 
-- React 18・TypeScript・Vite。スタイルは Primer CSS と SCSS。チェーンの読み取りに web3 を使う。
+- React 19・TypeScript 7・Vite。スタイルは Primer CSS と SCSS。チェーンの読み取りに web3 を使う。
   - `src/views/`: 画面（`HomeView`・`BalanceChecker`・`LpVpView`）。
   - `src/config/chains.ts`: 対象のチェーンの定義。
-  - `src/components/`・`src/utils/`・`src/types/`: 部品・共通の処理・型。
-- パッケージの管理は yarn（`yarn.lock`）。`.yarnrc` の `ignore-scripts true` で、インストール時のライフサイクルスクリプトを無効にしている（サプライチェーン対策）。postinstall が要るパッケージは個別に `npx <パッケージ> install` などで対応する。
-- `.github/workflows/deploy.yml` が main への push で GitHub Pages にデプロイする。`ci.yml` は main への PR でビルドを確かめる。
-- `README-vue3.md` は Vue 3 の時代の雛形の説明で、今の構成とは合わない。
+  - `src/utils/`・`src/types/`: 共通の処理・型。
+  - `src/__tests__/` と各ディレクトリの `__tests__/`: Vitest のテスト。
+- パッケージの管理は npm（`package-lock.json`）。Node は `.nvmrc` の版を使う。
+  - `.npmrc` の `min-release-age=7` は npm 11.10.0 以降だけが解釈し、古い npm は黙って無視する。そのため `engines` と `engine-strict=true` で、古い npm のインストールを失敗させる。
+  - `.npmrc` の `ignore-scripts=true` で、インストール時のライフサイクルスクリプトを無効にする（サプライチェーン対策）。`pre`・`post` の付くスクリプトも実行されない。
+  - `engines.node` は `>=24` とする。Dependabot の実行環境が Node 24 のため。
+- Primer CSS は依存パッケージから読み込む。CDN からの読み込みは、`package-lock.json` と 7 日の制限が効かないため使わない。
+- lint は oxlint（`.oxlintrc.json`）を使う。ESLint は、`typescript-eslint` が TypeScript 7 の API に対応しないため使わない。
+- テストは Vitest だけを使う。ブラウザを自動操作する E2E テストは、画面の規模に対して保守の手間が見合わないため持たない。
+- `index.html` と `public/404.html` は、GitHub Pages で SPA の直接アクセスを復元する。
+- `.github/workflows/deploy.yml` が main への push で GitHub Pages にデプロイする。`ci.yml` は main への PR で lint・テスト・ビルド（型チェックを含む）を確かめる。ジョブ名 `build` は必須チェックの名前なので変えない。
 
 ### 確認の手順
 
 ```bash
-yarn install
-yarn type-check
-yarn lint
-yarn build:pages     # GitHub Pages 向けのビルド（CI と同じ）
-yarn test:unit
+npm ci
+npm run lint
+npm run test:unit
+npm run build:pages     # 型チェックと GitHub Pages 向けのビルド（CI と同じ）
 ```
 
 ## 共通の規則
