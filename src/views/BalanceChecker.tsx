@@ -1,14 +1,21 @@
+/**
+ * @file 指定したチェーン・ブロックの、ネイティブトークンと ERC20 の残高を調べる画面。
+ */
 import React, { useState } from "react";
-import Web3 from "web3";
-import { FMT_NUMBER, FMT_BYTES, type ContractAbi } from "web3";
-import { ContractErc20Wrapper, type Erc20 } from "../utils";
-import Erc20Json from "../types/json/erc20.json";
 import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
 import axios from "axios";
-import { Decimal } from "decimal.js";
+import { formatEther } from "viem";
 import { CHAINS, CHAINS_MAP, CUSTOM_CHAIN_VALUE } from "../config/chains";
+import { toTokenAmount } from "../utils/amount";
+import { createChainClient, readTokenBalance } from "../utils/chain";
+import { parseAddress, parseBlock } from "../utils/input";
 
+/**
+ * 残高の問い合わせの入力欄と結果を表示する。
+ *
+ * @returns 画面の要素
+ */
 export default function BalanceChecker() {
   const [selectedChainValue, setSelectedChainValue] = useState<string>("");
   const [apiKey, setApiKey] = useState<string>("");
@@ -85,40 +92,40 @@ export default function BalanceChecker() {
     setBlockNumber(res.data.result);
   };
 
+  /**
+   * 入力の条件で残高を読み取り、結果を 1 行ずつ出力する。
+   * 入力の形式が誤っていれば理由を出力して終える。読めないトークンは、その行だけをエラーにする。
+   */
   const getBalance = async () => {
     clearOutput();
-    const web3 = new Web3(new Web3.providers.HttpProvider(sourceRpc));
-    web3.eth.defaultBlock = blockNumber;
+    let block: ReturnType<typeof parseBlock>;
+    let account: ReturnType<typeof parseAddress>;
+    try {
+      block = parseBlock(blockNumber);
+      account = parseAddress(targetAddress);
+    } catch (error) {
+      appendOutput(`エラー:\t${error instanceof Error ? error.message : String(error)}`);
+      return;
+    }
+    const client = createChainClient(sourceRpc);
 
-    const abi = Erc20Json.abi as unknown as ContractAbi;
-
-    const defaultBlock = web3.eth.defaultBlock;
-    appendOutput(`BlockNumber:\t${String(defaultBlock)}`);
-    const chainId = await web3.eth.getChainId();
+    appendOutput(`BlockNumber:\t${blockNumber}`);
+    const chainId = await client.getChainId();
     appendOutput(`ChainId:\t${String(chainId)}`);
 
-    const balanceNativeWei = await web3.eth.getBalance(targetAddress);
-    const balanceNative = web3.utils.fromWei(balanceNativeWei, "ether");
+    const balanceNativeWei = await client.getBalance({ address: account, ...block });
     const nativeSymbol = CHAINS_MAP[String(chainId)]?.nativeSymbol ?? "Native";
-    appendOutput(`Balance ${nativeSymbol}:\t${String(balanceNative)}`);
+    appendOutput(`Balance ${nativeSymbol}:\t${formatEther(balanceNativeWei)}`);
 
-    const tokenAddresses = getTokenAddresses();
-    for (const tokenAddr of tokenAddresses) {
+    for (const tokenAddr of getTokenAddresses()) {
       try {
-        const contractErc20Raw = new web3.eth.Contract(abi, tokenAddr, {
-          number: FMT_NUMBER.STR,
-          bytes: FMT_BYTES.HEX,
-        }) as unknown as Erc20;
-        const contractErc20 = new ContractErc20Wrapper(contractErc20Raw);
-        const symbolErc20 = await contractErc20.symbol();
-        const decimalsErc20 = await contractErc20.decimals();
-        const decimalsErc20PowNumber = 10 ** Number(decimalsErc20);
-        const balanceErc20Digits = await contractErc20.balanceOf(targetAddress);
-        const balanceErc20DigitsDecimal = new Decimal(balanceErc20Digits);
-        const balanceErc20Decimal = balanceErc20DigitsDecimal.div(
-          new Decimal(decimalsErc20PowNumber)
+        const { symbol, decimals, balance } = await readTokenBalance(
+          client,
+          parseAddress(tokenAddr),
+          account,
+          block,
         );
-        appendOutput(`Balance ${symbolErc20}:\t${String(balanceErc20Decimal)}`);
+        appendOutput(`Balance ${symbol}:\t${toTokenAmount(balance, decimals)}`);
       } catch {
         appendOutput(`Balance ERC20:\tエラー（${tokenAddr} はERC20コントラクトではないか存在しません）`);
       }

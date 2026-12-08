@@ -11,15 +11,17 @@ nupper-kun-web。My Crypto Heroes 関連のブロックチェーン上の情報�
 
 ### 技術スタックと構成
 
-- React 19・TypeScript 7・Vite。スタイルは Primer CSS と SCSS。チェーンの読み取りに web3 を使う。
+- React 19・TypeScript 7・Vite。スタイルは Primer CSS と SCSS。チェーンの読み取りに viem を使う（web3.js は開発が終了しているため使わない）。
   - `src/views/`: 画面（`HomeView`・`BalanceChecker`・`LpVpView`）。
-  - `src/config/chains.ts`: 対象のチェーンの定義。
-  - `src/utils/`・`src/types/`: 共通の処理・型。
+  - `src/config/`: 対象のチェーンとコントラクトの定義。
+  - `src/utils/`: `chain.ts`（通信を伴う読み取り）、`input.ts`（入力の検証）、`amount.ts`（数量と LP の計算）。
   - `src/__tests__/` と各ディレクトリの `__tests__/`: Vitest のテスト。
 - パッケージの管理は npm（`package-lock.json`）。Node は `.nvmrc` の版を使う。
   - `.npmrc` の `min-release-age=7` は npm 11.10.0 以降だけが解釈し、古い npm は黙って無視する。そのため `engines` と `engine-strict=true` で、古い npm のインストールを失敗させる。
   - `.npmrc` の `ignore-scripts=true` で、インストール時のライフサイクルスクリプトを無効にする（サプライチェーン対策）。`pre`・`post` の付くスクリプトも実行されない。
   - `engines.node` は `>=24` とする。Dependabot の実行環境が Node 24 のため。
+- `package.json` の `overrides` で `ws` を 8.23.1 に固定する。viem 2.58.8 が指定する `ws` に脆弱性があるため。
+  - TODO: viem を 2.58.10 以降に上げたら、この `overrides` を削除する。
 - Primer CSS は依存パッケージから読み込む。CDN からの読み込みは、`package-lock.json` と 7 日の制限が効かないため使わない。
 - lint は oxlint（`.oxlintrc.json`）を使う。ESLint は、`typescript-eslint` が TypeScript 7 の API に対応しないため使わない。
 - テストは Vitest だけを使う。ブラウザを自動操作する E2E テストは、画面の規模に対して保守の手間が見合わないため持たない。
