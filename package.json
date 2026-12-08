@@ -21,7 +21,7 @@
     "react-datepicker": "^9.1.0",
     "react-dom": "^19.3.0",
     "react-router-dom": "^7.18.3",
-    "web3": "^4.16.0"
+    "viem": "^2.58.8"
   },
   "devDependencies": {
     "@testing-library/jest-dom": "7.0.1",
@@ -42,5 +42,8 @@
   "engines": {
     "node": ">=24",
     "npm": ">=11.10.0"
+  },
+  "overrides": {
+    "ws": "^8.23.1"
   }
 }
