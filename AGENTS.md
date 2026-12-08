@@ -20,7 +20,7 @@ nupper-kun-web。My Crypto Heroes 関連のブロックチェーン上の情報�
   - `.npmrc` の `min-release-age=7` は npm 11.10.0 以降だけが解釈し、古い npm は黙って無視する。そのため `engines` と `engine-strict=true` で、古い npm のインストールを失敗させる。
   - `.npmrc` の `ignore-scripts=true` で、インストール時のライフサイクルスクリプトを無効にする（サプライチェーン対策）。`pre`・`post` の付くスクリプトも実行されない。
   - `engines.node` は `>=24` とする。Dependabot の実行環境が Node 24 のため。
-- `package.json` の `overrides` で `ws` を 8.23.1 に固定する。viem 2.58.8 が指定する `ws` に脆弱性があるため。
+- `package.json` の `overrides` で `ws` を 8.23.1 以上にする。viem 2.58.8 が指定する `ws` に脆弱性があるため。
   - TODO: viem を 2.58.10 以降に上げたら、この `overrides` を削除する。
 - Primer CSS は依存パッケージから読み込む。CDN からの読み込みは、`package-lock.json` と 7 日の制限が効かないため使わない。
 - lint は oxlint（`.oxlintrc.json`）を使う。ESLint は、`typescript-eslint` が TypeScript 7 の API に対応しないため使わない。
