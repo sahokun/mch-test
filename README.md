@@ -1,3 +1,3 @@
 # README
 
-[nupper-kun-web](https://sahokun.github.io/mch-test/)
+[nupper-kun-web](https://sahokun.github.io/nupper-kun-web/)
