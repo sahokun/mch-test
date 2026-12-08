@@ -13,7 +13,7 @@ export default function BalanceChecker() {
   const [selectedChainValue, setSelectedChainValue] = useState<string>("");
   const [apiKey, setApiKey] = useState<string>("");
   const [sourceRpc, setSourceRpc] = useState<string>("");
-  const [sourceDatetime, setSourceDatetime] = useState<Date>(new Date());
+  const [sourceDatetime, setSourceDatetime] = useState<Date>(() => new Date());
   const [blockNumber, setBlockNumber] = useState<string>("latest");
   const [targetAddress, setTargetAddress] = useState<string>("0x9863abbfbb3c5926FAA6338e5F8c324F976e1FE9");
   const [targetTokenAddress, setTargetTokenAddress] = useState<string>(

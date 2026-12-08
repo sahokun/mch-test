@@ -1,13 +1,9 @@
 {
   "recommendations": [
-    "Vue.volar",
-    "vue.vscode-typescript-vue-plugin",
     "davidanson.vscode-markdownlint",
     "esbenp.prettier-vscode",
     "gruntfuggly.todo-tree",
-    "visualstudioexptteam.vscodeintellicode",
     "github.vscode-github-actions",
-    "github.copilot",
-    "dbaeumer.vscode-eslint"
+    "oxc.oxc-vscode"
   ]
 }
